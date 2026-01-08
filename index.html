@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcolo Straordinari</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    padding: 20px;
+}
+.container {
+    max-width: 420px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+h2 {
+    text-align: center;
+}
+label {
+    display: block;
+    margin-top: 12px;
+}
+input {
+    width: 100%;
+    padding: 8px;
+    font-size: 16px;
+}
+.result {
+    margin-top: 20px;
+    background: #eef2f5;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>Calcolo Ore Straordinarie</h2>
+
+<label>Ora Inizio (es. 8 / 800 / 08:00)</label>
+<input id="start">
+
+<label>Ora Fine</label>
+<input id="end">
+
+<label>Ore Ordinarie (es. 7:30 / 730 / 7.5)</label>
+<input id="ordinary">
+
+<label>Pausa (minuti)</label>
+<input id="pause" value="0">
+
+<div class="result">
+<strong>Ore Lavorate: <span id="worked">0</span></strong><br>
+<strong>Ore Straordinarie: <span id="overtime">0</span></strong>
+</div>
+</div>
+
+<script>
+function parseTimeToMinutes(val) {
+    if (!val) return 0;
+
+    val = val.toString().replace(",", ".").trim();
+
+    if (val.includes(":")) {
+        let [h, m] = val.split(":");
+        return parseInt(h) * 60 + parseInt(m);
+    }
+
+    if (val.includes(".")) {
+        return Math.round(parseFloat(val) * 60);
+    }
+
+    if (val.length <= 2) {
+        return parseInt(val) * 60;
+    }
+
+    let s = val.padStart(4, "0");
+    return parseInt(s.substring(0,2)) * 60 + parseInt(s.substring(2,4));
+}
+
+function calc() {
+    let start = document.getElementById("start").value;
+    let end = document.getElementById("end").value;
+    let ordinary = document.getElementById("ordinary").value;
+    let pause = parseInt(document.getElementById("pause").value || 0);
+
+    if (!start || !end || !ordinary) return;
+
+    let startMin = parseTimeToMinutes(start);
+    let endMin = parseTimeToMinutes(end);
+    let ordinaryMin = parseTimeToMinutes(ordinary);
+
+    let workedMin = endMin - startMin - pause;
+    if (workedMin < 0) workedMin = 0;
+
+    let overtimeMin = workedMin - ordinaryMin;
+    if (overtimeMin < 0) overtimeMin = 0;
+
+    document.getElementById("worked").innerText = (workedMin / 60).toFixed(2);
+    document.getElementById("overtime").innerText = (overtimeMin / 60).toFixed(2);
+}
+
+document.querySelectorAll("input").forEach(i => i.addEventListener("input", calc));
+</script>
+</body>
+</html>
